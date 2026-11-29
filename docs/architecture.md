@@ -28,7 +28,7 @@ User intent (natural language)
 4. **Plan** builds `operations_bundle`, `preserved`, `destination_fingerprint_at_plan`.  
 5. **Apply** checks fingerprint + approval; optional `--approve-production`; appends `--yes`.  
 6. **Verify** compares live destination to plan `after` states + unrelated snapshot.  
-7. **Rollback** restores `rollback_snapshot` with conflict detection.
+7. **Rollback** restores journaled operations (defaults + segment overrides), conflict detection, live verification.
 
 ## Concurrency model
 

@@ -11,7 +11,9 @@
 | Incorrect mutations observed | Higher risk without fingerprint gate | 0 in rehearsal (approval + stale check) |
 | Wall clock (this VM) | ~45–90s agent-driven | ~11s scripted path (2026-11-29 rehearsal) |
 
-**Estimation method:** Count characters of representative stdout from both approaches ÷ 4 as rough token proxy. Replace with Cursor dashboard token counts when available.
+**Estimation method:** Characters ÷ 4 as a rough token **estimate** only. The **~18× byte ratio is not an 18× token claim** — no agent token meters were available on this run.
+
+**Equivalent task:** Compare `payment_v2` defaults + segment overrides between two sandbox environments.
 
 ## Reproduce
 

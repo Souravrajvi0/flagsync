@@ -40,6 +40,7 @@ def main() -> int:
         "ok": not result.failures and not result.stale,
         "stale": result.stale,
         "applied": result.applied,
+        "skipped": result.skipped,
         "failures": result.failures,
     }
     emit(payload, args)

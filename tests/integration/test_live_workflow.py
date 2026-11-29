@@ -51,7 +51,7 @@ def test_read_only_compare_makes_no_remote_changes():
     before = run("discover.py", "--environment", "Development")
     assert before.returncode == 0, before.stderr
     fp_before = json.loads(before.stdout)["fingerprint"]
-    cmp = run("compare.py", "--source", "Development", "--destination", "Production", "--match", "payment")
+    cmp = run("compare.py", "--source", "FlagSync Source", "--destination", "FlagSync Target", "--match", "payment")
     assert cmp.returncode == 0, cmp.stderr
     after = run("discover.py", "--environment", "Development")
     assert json.loads(after.stdout)["fingerprint"] == fp_before
@@ -63,7 +63,7 @@ def test_plan_and_apply_guards():
     with tempfile.TemporaryDirectory() as tmp:
         env = {"FLAGSYNC_HOME": tmp}
         os.environ["FLAGSYNC_HOME"] = tmp
-        plan = run("plan.py", "--source", "Development", "--destination", "Production", "--features", "test1", "--store-root", tmp)
+        plan = run("plan.py", "--source", "FlagSync Source", "--destination", "FlagSync Target", "--features", "fraud_detection", "--store-root", tmp)
         assert plan.returncode == 0, plan.stderr
         data = json.loads(plan.stdout)
         plan_id = data["plan_id"]
@@ -89,7 +89,6 @@ def test_plan_and_apply_guards():
             "0" * 64,
             "--approval-token",
             "approved",
-            "--approve-production",
             "--store-root",
             tmp,
         )

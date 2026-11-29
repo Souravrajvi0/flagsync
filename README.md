@@ -1,105 +1,108 @@
 # FlagSync
 
-**Safely synchronize Flagsmith feature configurations between environments** using an installable [Agent Skill](https://agentskills.io/specification) and the official [**@flagsmith/cli**](https://flagsmith.github.io/flagsmith-cli/) (v2).
+**Track 4 · WeMakeDevs Toggle Wars** — Safely promote Flagsmith configurations between environments with an [Agent Skill](https://agentskills.io/specification) and [**@flagsmith/cli**](https://flagsmith.github.io/flagsmith-cli/) v2.
 
-Built for **WeMakeDevs Toggle Wars — Track 4**.
+## 1. The problem
 
-## Problem
+Multi-year requests for environment sync ([#542](https://github.com/Flagsmith/flagsmith/issues/542)), segment overrides ([#1472](https://github.com/Flagsmith/flagsmith/issues/1472)), per-feature migration ([#7072](https://github.com/Flagsmith/flagsmith/issues/7072)), and safe diffs ([#6303](https://github.com/Flagsmith/flagsmith/issues/6303)). Clone/import paths are risky ([#7166](https://github.com/Flagsmith/flagsmith/issues/7166)).
 
-Developers have asked for environment sync since [#542 (2021)](https://github.com/Flagsmith/flagsmith/issues/542). Segment overrides ([#1472](https://github.com/Flagsmith/flagsmith/issues/1472), [#5231](https://github.com/Flagsmith/flagsmith/issues/5231)), diffable exports ([#6303](https://github.com/Flagsmith/flagsmith/issues/6303)), and per-feature migration ([#7072](https://github.com/Flagsmith/flagsmith/issues/7072)) remain painful. Full clones and destructive imports are risky ([#7166](https://github.com/Flagsmith/flagsmith/issues/7166)).
+**FlagSync does not close upstream issues** — it adds an agent-native, approval-gated workflow on top of the official CLI.
 
-## What FlagSync does
+## 2. Install (one command)
 
-```
-Discover → Compare → Plan → Approve → Apply → Verify → Rollback
-```
-
-- **Selective** promotion (features / substring groups)  
-- **Preserves** segment & identity overrides by default  
-- **Dry-run** plans with deterministic fingerprints  
-- **Stale-state** guard before apply  
-- **Rollback** from pre-apply snapshots  
-
-Not a replacement CLI, MCP server, or dashboard.
-
-## Install
+**Current hackathon revision** (use until merged to `main`):
 
 ```bash
-npx skills add Souravrajvi0/flagsync
+bash install-skill.sh feat/flagsync-phase2-9b94
+# equivalent:
+GIT_CONFIG_GLOBAL=/dev/null npx skills add https://github.com/Souravrajvi0/flagsync.git#feat/flagsync-phase2-9b94 -y
 ```
 
-Requires global CLI:
+After merge:
+
+```bash
+npx skills add Souravrajvi0/flagsync -y
+```
+
+If `git-lfs` / `post-checkout` errors appear, see **[docs/INSTALL.md](docs/INSTALL.md)** (VM-global Git `hooksPath`, not the repo).
 
 ```bash
 npm i -g @flagsmith/cli@2
 ```
 
-## Authentication
+Installed location: `.agents/skills/flagsync/` (scripts run as `python scripts/flagsync.py …`).
 
-On a workstation: `flagsmith login`.
+## 3. Natural language examples
 
-On headless workers:
+| You say | Agent does |
+|---------|------------|
+| Compare FlagSync Source and Target for payment flags | `compare --match payment` |
+| Promote payment_v2 and sync the all-matching demo segment override (`flagsync_empty_all`); preserve other targeting | `plan` + `--sync-segment payment_v2:flagsync_empty_all` → show plan → **wait for your approval** |
+| Verify the promotion | `verify --plan-id …` |
+| Rollback the last promotion | `rollback` with same fingerprint + approval |
+
+The agent must **not** pass `--approval-token approved` without your explicit consent.
+
+## 4. Workflow
+
+`Discover → Compare → Plan → Approve → Apply → Verify → Rollback`
+
+- Selective defaults + optional **environment-level** segment override sync  
+- Targeting **content** fingerprints (same-count drift → stale plan)  
+- Combined fingerprint stale guard  
+- Verified rollback for defaults **and** supported segment overrides (re-fetch + fingerprint check; not a distributed lock)
+- Rollback blocked when destination targeting diverged after promotion (new recovery plan required)
+
+## 5. Supported vs not supported
+
+| Supported | Not supported (Phase 3 freeze) |
+|-----------|-------------------------------|
+| Boolean/scalar defaults | Multivariate weights |
+| `--sync-segment feat:seg` override state | Project-wide segment **rule** mutation |
+| Read/compare identity overrides | Identity override **writes** |
+| Sandbox-only integration tests | Cross-instance migration, GitOps platform |
+
+Full matrix: [docs/capability-matrix.md](docs/capability-matrix.md)
+
+## 6. Safety & auth (self-hosted)
 
 ```bash
-export FLAGSMITH_API_URL=http://127.0.0.1:8000        # host root, not /api/v1
-export FLAGSMITH_API_KEY_127_0_0_1_8000=<master-api-key>
+export FLAGSMITH_API_URL=http://127.0.0.1:8000   # not /api/v1
+export FLAGSMITH_API_KEY_127_0_0_1_8000=<master-key>
 export FLAGSMITH_PROJECT=1
 ```
 
-Never paste admin tokens into agent chat. See `docs/compatibility.md`.
+Details: [docs/safety-model.md](docs/safety-model.md)
 
-## Example prompts
-
-- “Compare Development and Production for checkout-related flags.”  
-- “Plan promotion of `payment_v2` to Production; exclude `debug_mode`; show preserved targeting.”  
-- “Apply plan `<id>` after I approve fingerprint `<hash>`.”  
-- “Rollback my last FlagSync promotion.”
-
-## Scripts (deterministic)
+## 7. Tests (measured 2026-11-29)
 
 ```bash
-python skills/flagsync/scripts/preflight.py --json
-python skills/flagsync/scripts/compare.py --source Development --destination Production --match checkout --json
-python skills/flagsync/scripts/plan.py --source Development --destination Production --match payment --json
-python skills/flagsync/scripts/apply.py --plan-id … --plan-fingerprint … --approval-token approved
-python skills/flagsync/scripts/verify.py --plan-id … --json
-python skills/flagsync/scripts/rollback.py --plan-id … --plan-fingerprint … --approval-token approved
+pytest tests/ -q
 ```
 
-## vs alternatives
+**24 passed** — see `benchmarks/pytest-final-2026-11-29.txt`. Live tests use **FlagSync Source / Target** only — not CommerceLab Production.
 
-| Approach | Selective | Approval / dry-run | Agent-native | Preserves targeting |
-|----------|-----------|-------------------|--------------|---------------------|
-| Environment clone | No | No | No | No |
-| Import/export | Partial | Risky | No | No |
-| Manual CLI | Yes | Manual | No | Manual |
-| Terraform | Yes | PR-based | No | Depends |
-| **FlagSync** | Yes | Built-in | Yes | Default preserve |
+## 8. Benchmark (bytes measured — tokens estimated)
 
-## Tests
+| Path | Payload | Wall (scoped compare) |
+|------|---------|------------------------|
+| FlagSync compare JSON | **399 B** | **~6.4 s** |
+| Raw `flag list` + `--feature` dumps | **7172 B** | manual multi-call |
 
-```bash
-pytest tests/unit -q
-# Live instance (this VM):
-pytest tests/integration -m integration -q
-```
+See `benchmarks/results-2026-11-29.txt`. Byte ratio ≈ **18×**; **not** measured agent tokens.
 
-**Results (2026-11-29):** 7 unit + 2 integration passed; CommerceLab `test1` apply/verify/rollback rehearsed.
+## 9. Demo & submission
 
-## Docs
+- Live transcript: [docs/demo-transcript-2026-11-29.md](docs/demo-transcript-2026-11-29.md)  
+- Video script: [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md)  
+- Submission: [docs/SUBMISSION.md](docs/SUBMISSION.md)  
+- CommerceLab sandbox: [examples/commercelab/DEMO.md](examples/commercelab/DEMO.md)
 
-- [Research](docs/research.md) · [Architecture](docs/architecture.md) · [Safety](docs/safety-model.md) · [Benchmarks](benchmarks/README.md)  
-- [CommerceLab demo](examples/commercelab/DEMO.md)
+## 10. Known limitations
 
-## Roadmap
+- Set **`FLAGSMITH_SDK_API_URL=http://127.0.0.1:8000`** (host root) for self-hosted `flagsmith evaluate`; `/api/v1/` often returns HTTP 405 or HTML. Config compare/verify is separate from effective identity evaluation.  
+- Segment override rollback uses `flag delete <feature> --segment <name>` for overrides created during promotion; project segment **definitions** are never deleted.  
+- Partial apply writes `apply_journal` with only completed ops; rollback restores that subset only.  
+- Issues **#5231 / #1472 partially** addressed at environment override layer only.  
 
-| Priority | Item |
-|----------|------|
-| P0 | ✅ Core workflow (this release) |
-| P1 | Segment override sync by segment identity |
-| P1 | Multivariate allocations |
-| P2 | Git drift detection |
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+MIT — [LICENSE](LICENSE)

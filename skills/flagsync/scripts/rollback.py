@@ -11,10 +11,13 @@ sys.path.insert(0, str(ROOT))
 
 from _flagsync.args import base_parser, ctx_from_args, emit  # noqa: E402
 from _flagsync.apply_ops import validate_approval  # noqa: E402
-from _flagsync.cli import CLIContext, run_flagsmith  # noqa: E402
-from _flagsync.discovery import discover_environment  # noqa: E402
-from _flagsync.normalize import equivalent_value  # noqa: E402
-from _flagsync.store import read_plan, utc_now_iso, write_plan  # noqa: E402
+from _flagsync.rollback_core import (  # noqa: E402
+    detect_rollback_conflicts,
+    execute_rollback,
+    rollback_operations_for_plan,
+    verify_rollback,
+)
+from _flagsync.store import merge_plan, read_plan, utc_now_iso  # noqa: E402
 
 
 def main() -> int:
@@ -31,55 +34,60 @@ def main() -> int:
         approve_production=args.approve_production,
     )
     if args.approval_token not in ("approved", "APPROVED"):
-        emit({"ok": False, "error": "approval required"}, args)
+        emit({"ok": False, "error": "Explicit human approval required before rollback"}, args)
         return 2
     ctx = ctx_from_args(args)
     dest_key = plan.get("_keys", {}).get("destination")
-    live = discover_environment(ctx, dest_key)
-    snapshot = plan.get("rollback_snapshot", {})
-    conflicts = []
-    for name, snap in snapshot.items():
-        cur = live.get(name)
-        if not cur:
-            continue
-        planned_after = next(
-            (b.get("after") for b in plan.get("operations_bundle", []) if b.get("feature") == name),
-            None,
+    if not dest_key:
+        emit({"ok": False, "error": "missing destination key"}, args)
+        return 2
+
+    restore_ops = rollback_operations_for_plan(plan)
+    if not restore_ops:
+        emit(
+            {
+                "ok": False,
+                "complete": False,
+                "error": "no_rollback_operations",
+                "detail": "Nothing to restore (empty journal / no applied ops)",
+            },
+            args,
         )
-        if planned_after and (
-            cur.enabled != planned_after.get("enabled")
-            or not equivalent_value(cur.value, planned_after.get("value"))
-        ):
-            conflicts.append({"feature": name, "reason": "destination changed since promotion"})
+        return 4
+
+    conflicts = detect_rollback_conflicts(plan, ctx, dest_key)
     if conflicts:
-        emit({"ok": False, "stale": True, "conflicts": conflicts}, args)
+        emit(
+            {
+                "ok": False,
+                "complete": False,
+                "stale": True,
+                "conflicts": conflicts,
+                "message": "Rollback blocked — destination changed since promotion; require new recovery plan",
+            },
+            args,
+        )
         return 3
-    sub = CLIContext(
-        api_url=ctx.api_url,
-        sdk_api_url=ctx.sdk_api_url,
-        project=ctx.project,
-        organisation=ctx.organisation,
-        environment_key=dest_key,
-        config_path=ctx.config_path,
-    )
-    ops = []
-    for name, snap in snapshot.items():
-        enabled = snap.get("enabled", False)
-        args_cli = ["flag", "update", name, "--enable" if enabled else "--disable"]
-        ops.append(args_cli)
-        run_flagsmith(args_cli + ["--yes"], ctx=sub)
-        val = snap.get("value")
-        if val is not None and val != "":
-            run_flagsmith(["flag", "update", name, "--value", str(val), "--yes"], ctx=sub)
-    rollback_plan = {
-        "plan_id": plan["plan_id"] + "-rollback",
-        "parent_plan_id": plan["plan_id"],
-        "rolled_back_at": utc_now_iso(),
-        "operations": ops,
+
+    executed, failures = execute_rollback(plan, ctx, dest_key)
+    mismatches = verify_rollback(plan, ctx, dest_key)
+    complete = not failures and not mismatches
+    payload = {
+        "ok": complete,
+        "complete": complete,
+        "restored_operations": executed,
+        "failures": failures,
+        "verification_mismatches": mismatches,
+        "not_atomic": "Partial rollback possible; not a distributed lock",
     }
-    write_plan({**plan, **rollback_plan}, args.store_root)
-    emit({"ok": True, "restored_features": list(snapshot.keys())}, args)
-    return 0
+    if complete:
+        merge_plan(
+            args.plan_id,
+            {"rollback_completed_at": utc_now_iso(), "rollback_operations": executed},
+            args.store_root,
+        )
+    emit(payload, args)
+    return 0 if complete else 5
 
 
 if __name__ == "__main__":

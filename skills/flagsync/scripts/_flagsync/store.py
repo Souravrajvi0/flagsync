@@ -31,6 +31,12 @@ def write_plan(plan: dict[str, Any], root: Path | None = None) -> Path:
     return path
 
 
+def merge_plan(plan_id: str, patch: dict[str, Any], root: Path | None = None) -> Path:
+    plan = read_plan(plan_id, root)
+    plan.update(patch)
+    return write_plan(plan, root)
+
+
 def read_plan(plan_id: str, root: Path | None = None) -> dict[str, Any]:
     path = plan_dir(root) / f"{plan_id}.json"
     if not path.is_file():

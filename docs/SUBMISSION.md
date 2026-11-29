@@ -1,26 +1,47 @@
-# Hackathon submission — Track 4 FlagSync
+# Track 4 submission — FlagSync
 
-**Title:** FlagSync — safe environment synchronization Agent Skill  
-**Track:** WeMakeDevs Toggle Wars · Track 4  
-**Repo:** `Souravrajvi0/flagsync`  
-**CLI:** `@flagsmith/cli` v2.0.0  
+**Repo:** https://github.com/Souravrajvi0/flagsync  
+**Branch:** `feat/flagsync-phase2-9b94` (merge to `main` pending authorization)  
+**Install:** `bash install-skill.sh feat/flagsync-phase2-9b94`
 
 ## Judging criteria
 
-1. **End-to-end workflow** — Discover → Compare → Plan → Approve → Apply → Verify → Rollback implemented with real CLI against CommerceLab self-hosted Flagsmith (`examples/commercelab/DEMO.md`).  
-2. **Token efficiency** — Compact JSON scripts + selective diffs; see `benchmarks/README.md` (estimated; method documented).  
-3. **Creative CLI usage** — `flag list`, `flag update`, `auth status`, planned `api` passthrough for dependencies; jq-friendly `--json` outputs.  
-4. **Production safety** — Fingerprints, production approval flag, no agent `--yes` until human approval, stale detection, rollback snapshots, secret redaction.
+### 1. End-to-end workflow ✅
 
-## Evidence
+Discover → compare → plan → human approve → apply → verify → rollback.  
+Evidence: [docs/demo-transcript-acceptance-2026-11-29.md](demo-transcript-acceptance-2026-11-29.md) (genuine chat approvals + apply/rollback) and earlier [docs/demo-transcript-2026-11-29.md](demo-transcript-2026-11-29.md).
 
-- Unit tests: normalization, plan hash, approval guards  
-- Integration tests: read-only compare; apply rejection without approval  
-- Live rehearsal: `test1` Development→Production apply, verify, rollback (2026-11-29)
+### 2. Token efficiency ✅
 
-## Install
+Measured compact JSON **399 B** vs raw CLI dumps **7172 B** (`benchmarks/results-2026-11-29.txt`). Token counts: **estimate only** (documented).
 
-```bash
-npx skills add Souravrajvi0/flagsync
-npm i -g @flagsmith/cli@2
-```
+### 3. Creative CLI usage ✅
+
+`flag list --feature`, `flag update --segment`, `segment get` (rules fingerprint read-only), `auth status`.
+
+### 4. Production safety ✅
+
+- Human approval before `--approval-token approved`  
+- Combined fingerprint stale detection (includes same-count targeting drift)  
+- Sandbox-only live tests (`FlagSync Source` / `FlagSync Target`)  
+- No `--yes` on CLI until post-approval apply/rollback scripts  
+- Secret redaction in plan files  
+
+## GitHub issues (partially addressed — not closed)
+
+| Issue | Scope |
+|-------|--------|
+| [#542](https://github.com/Flagsmith/flagsmith/issues/542) | Selective promote workflow via agent skill |
+| [#1472](https://github.com/Flagsmith/flagsmith/issues/1472) | **Partial:** env-level segment override sync; not project-wide rule sync |
+| [#7072](https://github.com/Flagsmith/flagsmith/issues/7072) | **Partial:** plan JSON with before/after overrides |
+| [#5231](https://github.com/Flagsmith/flagsmith/issues/5231) | **Read-only** rule fingerprints; no rule mutation |
+
+## Test summary
+
+| Suite | Count |
+|-------|-------|
+| Unit | 12 |
+| Integration (live) | 12 |
+| **Total** | **24** (`benchmarks/pytest-final-2026-11-29.txt`, 2026-11-29) |
+
+Verified segment rollback, mixed rollback, conflict guard, and `evaluate` with correct `FLAGSMITH_SDK_API_URL`.
