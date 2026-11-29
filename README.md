@@ -92,8 +92,7 @@ See `benchmarks/results-2026-11-29.txt`. Byte ratio ≈ **18×**; **not** measur
 ## 9. Demo & submission
 
 - **Demo video:** https://youtu.be/RJ7rkMkGms0
-- Live transcript: [docs/demo-transcript-2026-11-29.md](docs/demo-transcript-2026-11-29.md)  
-- Video script: [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md)  
+- Acceptance evidence: [docs/demo-transcript-acceptance-2026-11-29.md](docs/demo-transcript-acceptance-2026-11-29.md)
 - Submission: [docs/SUBMISSION.md](docs/SUBMISSION.md)  
 - CommerceLab sandbox: [examples/commercelab/DEMO.md](examples/commercelab/DEMO.md)
 

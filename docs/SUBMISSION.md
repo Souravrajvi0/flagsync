@@ -29,7 +29,7 @@ No additional backend, dashboard or custom AI service is required.
 
 Discover → compare → plan → human approve → apply → verify → rollback.  
 **Video:** https://youtu.be/RJ7rkMkGms0  
-Evidence: [docs/demo-transcript-acceptance-2026-11-29.md](demo-transcript-acceptance-2026-11-29.md) (genuine chat approvals + apply/rollback) and earlier [docs/demo-transcript-2026-11-29.md](demo-transcript-2026-11-29.md).
+Evidence: [docs/demo-transcript-acceptance-2026-11-29.md](demo-transcript-acceptance-2026-11-29.md) (genuine chat approvals + apply/rollback).
 
 ### 2. Token efficiency ✅
 
