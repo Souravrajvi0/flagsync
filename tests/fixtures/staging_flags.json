@@ -1,0 +1,8 @@
+[
+  {"feature": "checkout_v2", "type": "standard", "enabled": false, "value": null, "segment_overrides": 0, "identity_overrides": 0},
+  {"feature": "payment_v2", "type": "standard", "enabled": false, "value": null, "segment_overrides": 0, "identity_overrides": 0},
+  {"feature": "discount_rate", "type": "standard", "enabled": true, "value": "10", "segment_overrides": 0, "identity_overrides": 0},
+  {"feature": "debug_mode", "type": "standard", "enabled": false, "value": null, "segment_overrides": 0, "identity_overrides": 0},
+  {"feature": "premium_targeting", "type": "standard", "enabled": true, "value": null, "segment_overrides": 2, "identity_overrides": 0},
+  {"feature": "fraud_check", "type": "standard", "enabled": true, "value": null, "segment_overrides": 0, "identity_overrides": 0}
+]

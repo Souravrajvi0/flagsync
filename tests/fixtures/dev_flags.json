@@ -1,0 +1,7 @@
+[
+  {"feature": "checkout_v2", "type": "standard", "enabled": true, "value": null, "segment_overrides": 0, "identity_overrides": 0},
+  {"feature": "payment_v2", "type": "standard", "enabled": true, "value": null, "segment_overrides": 0, "identity_overrides": 0},
+  {"feature": "discount_rate", "type": "standard", "enabled": true, "value": "15", "segment_overrides": 0, "identity_overrides": 0},
+  {"feature": "debug_mode", "type": "standard", "enabled": true, "value": null, "segment_overrides": 0, "identity_overrides": 0},
+  {"feature": "homepage_headline", "type": "standard", "enabled": true, "value": "Hello sourav", "segment_overrides": 0, "identity_overrides": 0}
+]

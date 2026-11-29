@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FlagSyncPromotionPlan",
+  "type": "object",
+  "required": [
+    "plan_id",
+    "plan_fingerprint",
+    "source_environment",
+    "destination_environment",
+    "operations_bundle",
+    "destination_fingerprint_at_plan",
+    "dry_run_only_until_approved"
+  ],
+  "properties": {
+    "plan_id": { "type": "string", "format": "uuid" },
+    "plan_fingerprint": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "source_environment": { "type": "string" },
+    "destination_environment": { "type": "string" },
+    "operations_bundle": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["feature", "before", "after", "operations"],
+        "properties": {
+          "feature": { "type": "string" },
+          "before": { "type": "object" },
+          "after": { "type": "object" },
+          "operations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["op", "cli"],
+              "properties": {
+                "op": { "type": "string" },
+                "cli": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "preserved": { "type": "array" },
+    "unsupported": { "type": "array" },
+    "risk_warnings": { "type": "array", "items": { "type": "string" } },
+    "rollback_snapshot": { "type": "object" },
+    "destination_fingerprint_at_plan": { "type": "string" },
+    "dry_run_only_until_approved": { "const": true }
+  },
+  "additionalProperties": true
+}
