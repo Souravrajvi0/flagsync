@@ -40,8 +40,8 @@ Measured compact JSON **399 B** vs raw CLI dumps **7172 B** (`benchmarks/results
 
 | Suite | Count |
 |-------|-------|
-| Unit | 11 |
+| Unit | 12 |
 | Integration (live) | 12 |
-| **Total** | **23** (hotfix run, 2026-11-29) |
+| **Total** | **24** (`benchmarks/pytest-final-2026-11-29.txt`, 2026-11-29) |
 
 Verified segment rollback, mixed rollback, conflict guard, and `evaluate` with correct `FLAGSMITH_SDK_API_URL`.
