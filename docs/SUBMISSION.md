@@ -9,7 +9,7 @@
 ### 1. End-to-end workflow ✅
 
 Discover → compare → plan → human approve → apply → verify → rollback.  
-Evidence: [docs/demo-transcript-2026-11-29.md](demo-transcript-2026-11-29.md) from **installed** `.agents/skills/flagsync/`.
+Evidence: [docs/demo-transcript-acceptance-2026-11-29.md](demo-transcript-acceptance-2026-11-29.md) (genuine chat approvals + apply/rollback) and earlier [docs/demo-transcript-2026-11-29.md](demo-transcript-2026-11-29.md).
 
 ### 2. Token efficiency ✅
 

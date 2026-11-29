@@ -39,3 +39,4 @@ def flagsmith_env() -> dict[str, str]:
 @pytest.fixture(scope="session")
 def scripts_root() -> Path:
     return Path(__file__).resolve().parents[2] / "skills" / "flagsync" / "scripts"
+

@@ -10,6 +10,8 @@ from pathlib import Path
 
 import pytest
 
+from sandbox_helpers import TARGET_KEY, ensure_payment_v2_empty_all_drift
+
 SOURCE = "FlagSync Source"
 TARGET = "FlagSync Target"
 
@@ -82,6 +84,43 @@ class TestSandbox:
 
     def test_stale_plan_after_targeting_change(self, flagsmith_env, scripts_root):
         env = dict(flagsmith_env)
+        subprocess.run(
+            [
+                "flagsmith",
+                "-e",
+                TARGET_KEY,
+                "flag",
+                "update",
+                "payment_v2",
+                "--segment",
+                "flagsync_empty_all",
+                "--enable",
+                "--yes",
+            ],
+            env=env,
+            capture_output=True,
+        )
+        try:
+            self._stale_plan_after_targeting_change_body(flagsmith_env, scripts_root, env)
+        finally:
+            subprocess.run(
+                [
+                    "flagsmith",
+                    "-e",
+                    TARGET_KEY,
+                    "flag",
+                    "update",
+                    "payment_v2",
+                    "--segment",
+                    "flagsync_empty_all",
+                    "--disable",
+                    "--yes",
+                ],
+                env=env,
+                capture_output=True,
+            )
+
+    def _stale_plan_after_targeting_change_body(self, flagsmith_env, scripts_root, env):
         with tempfile.TemporaryDirectory() as tmp:
             env["FLAGSYNC_HOME"] = tmp
             plan = _json(
@@ -131,26 +170,10 @@ class TestSandbox:
             )
             data = json.loads(proc.stdout)
             assert data.get("stale") is True
-            # restore
-            subprocess.run(
-                [
-                    "flagsmith",
-                    "-e",
-                    "Rez8y9jXxHiSFghPFGHwUj",
-                    "flag",
-                    "update",
-                    "payment_v2",
-                    "--segment",
-                    "flagsync_empty_all",
-                    "--enable",
-                    "--yes",
-                ],
-                env=env,
-                capture_output=True,
-            )
 
     def test_segment_override_promotion(self, flagsmith_env, scripts_root):
         env = dict(flagsmith_env)
+        ensure_payment_v2_empty_all_drift(env)
         with tempfile.TemporaryDirectory() as tmp:
             env["FLAGSYNC_HOME"] = tmp
             plan = _json(
@@ -197,6 +220,25 @@ class TestSandbox:
                 )
             )
             assert verify.get("ok") is True
+            # Leave sandbox restorable for later integration tests (idempotent skip guard).
+            import subprocess
+
+            subprocess.run(
+                [
+                    "flagsmith",
+                    "-e",
+                    TARGET_KEY,
+                    "flag",
+                    "update",
+                    "payment_v2",
+                    "--segment",
+                    "flagsync_empty_all",
+                    "--disable",
+                    "--yes",
+                ],
+                env=env,
+                capture_output=True,
+            )
 
     def test_idempotent_second_apply(self, flagsmith_env, scripts_root):
         env = dict(flagsmith_env)

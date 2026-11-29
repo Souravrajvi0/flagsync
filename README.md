@@ -80,7 +80,7 @@ Details: [docs/safety-model.md](docs/safety-model.md)
 pytest tests/ -q
 ```
 
-**23 passed** (2026-11-29 hotfix run). Live tests use **FlagSync Source / Target** only — not CommerceLab Production.
+**24 passed** — see `benchmarks/pytest-final-2026-11-29.txt`. Live tests use **FlagSync Source / Target** only — not CommerceLab Production.
 
 ## 8. Benchmark (bytes measured — tokens estimated)
 

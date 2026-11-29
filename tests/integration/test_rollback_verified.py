@@ -10,9 +10,10 @@ from pathlib import Path
 
 import pytest
 
+from sandbox_helpers import TARGET_KEY, ensure_payment_v2_empty_all_drift
+
 SOURCE = "FlagSync Source"
 TARGET = "FlagSync Target"
-TARGET_KEY = "Rez8y9jXxHiSFghPFGHwUj"
 
 
 def _run(scripts: Path, env: dict, script: str, *args: str) -> subprocess.CompletedProcess:
@@ -63,6 +64,7 @@ def _rollback_plan(scripts, env, plan, tmp):
 class TestVerifiedRollback:
     def test_segment_only_promotion_and_rollback(self, flagsmith_env, scripts_root):
         env = dict(flagsmith_env)
+        ensure_payment_v2_empty_all_drift(env)
         with tempfile.TemporaryDirectory() as tmp:
             env["FLAGSYNC_HOME"] = tmp
             plan = _json(
@@ -93,6 +95,7 @@ class TestVerifiedRollback:
 
     def test_mixed_default_and_segment_rollback(self, flagsmith_env, scripts_root):
         env = dict(flagsmith_env)
+        ensure_payment_v2_empty_all_drift(env)
         subprocess.run(
             [
                 "flagsmith",
