@@ -151,13 +151,33 @@ def build_plan(
             continue
         rules_fp = segment_rules_fingerprint(ctx, seg_name)
         dst_match = next((o for o in dest_targeting.get(feat, []) if o.segment_name == seg_name), None)
+        before_dict = dst_match.to_dict() if dst_match else None
+        after_dict = src.to_dict()
+        before_o = (
+            NormalizedOverride(
+                kind=before_dict["kind"],
+                feature=feat,
+                segment_name=before_dict.get("segment_name"),
+                segment_id=before_dict.get("segment_id"),
+                identifier=before_dict.get("identifier"),
+                priority=int(before_dict.get("priority") or 0),
+                enabled=bool(before_dict.get("enabled")),
+                value=before_dict.get("value"),
+                value_type=str(before_dict.get("value_type") or "null"),
+            )
+            if before_dict
+            else None
+        )
+        if before_o and targeting_fingerprint([before_o]) == targeting_fingerprint([src]):
+            skipped.append(f"{feat}:segment:{seg_name}")
+            continue
         segment_entries.append(
             {
                 "feature": feat,
                 "segment": seg_name,
                 "segment_rules_fingerprint": rules_fp,
-                "before": dst_match.to_dict() if dst_match else None,
-                "after": src.to_dict(),
+                "before": before_dict,
+                "after": after_dict,
                 "operations": segment_override_cli_ops(src),
                 "note": "Environment-level override only; project segment rules are not modified",
             }
