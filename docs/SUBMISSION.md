@@ -1,31 +1,45 @@
-# Hackathon submission — Track 4 FlagSync (Phase 2)
+# Track 4 submission — FlagSync
 
 **Repo:** https://github.com/Souravrajvi0/flagsync  
-**CLI:** `@flagsmith/cli` v2.0.0  
-
-## 3-minute demo order
-
-1. **Problem** — Issues [#542](https://github.com/Flagsmith/flagsmith/issues/542), [#1472](https://github.com/Flagsmith/flagsmith/issues/1472), [#7072](https://github.com/Flagsmith/flagsmith/issues/7072)  
-2. **Compare** — `FlagSync Source` vs `FlagSync Target`, targeting content diffs  
-3. **Plan** — selective `payment_v2` + `--sync-segment payment_v2:flagsync_empty_all`  
-4. **Preserve** — destination-only overrides stay in `preserved`  
-5. **Approve** — human in chat (agent must not auto-approve)  
-6. **Apply + verify** — real `flag update --segment`  
-7. **Stale reject** — mutate override → combined fingerprint mismatch  
-8. **Benchmark** — `benchmarks/results-2026-11-29.txt` (measured bytes/time)
+**Branch:** `feat/flagsync-phase2-9b94` (merge to `main` pending authorization)  
+**Install:** `bash install-skill.sh feat/flagsync-phase2-9b94`
 
 ## Judging criteria
 
-| Criterion | Evidence |
-|-----------|----------|
-| End-to-end | `examples/commercelab/DEMO.md`, 15 tests green |
-| Token efficiency | 399 B vs 7172 B compare payload (measured) |
-| Creative CLI | `flag list --feature`, `segment get`, `evaluate --identity` |
-| Production safety | Combined fingerprint stale guard, scoped sandbox tests (not Production) |
+### 1. End-to-end workflow ✅
 
-## Install
+Discover → compare → plan → human approve → apply → verify → rollback.  
+Evidence: [docs/demo-transcript-2026-11-29.md](demo-transcript-2026-11-29.md) from **installed** `.agents/skills/flagsync/`.
 
-```bash
-npx skills add Souravrajvi0/flagsync   # or clone skills/flagsync/
-npm i -g @flagsmith/cli@2
-```
+### 2. Token efficiency ✅
+
+Measured compact JSON **399 B** vs raw CLI dumps **7172 B** (`benchmarks/results-2026-11-29.txt`). Token counts: **estimate only** (documented).
+
+### 3. Creative CLI usage ✅
+
+`flag list --feature`, `flag update --segment`, `segment get` (rules fingerprint read-only), `auth status`.
+
+### 4. Production safety ✅
+
+- Human approval before `--approval-token approved`  
+- Combined fingerprint stale detection (includes same-count targeting drift)  
+- Sandbox-only live tests (`FlagSync Source` / `FlagSync Target`)  
+- No `--yes` on CLI until post-approval apply/rollback scripts  
+- Secret redaction in plan files  
+
+## GitHub issues (partially addressed — not closed)
+
+| Issue | Scope |
+|-------|--------|
+| [#542](https://github.com/Flagsmith/flagsmith/issues/542) | Selective promote workflow via agent skill |
+| [#1472](https://github.com/Flagsmith/flagsmith/issues/1472) | **Partial:** env-level segment override sync; not project-wide rule sync |
+| [#7072](https://github.com/Flagsmith/flagsmith/issues/7072) | **Partial:** plan JSON with before/after overrides |
+| [#5231](https://github.com/Flagsmith/flagsmith/issues/5231) | **Read-only** rule fingerprints; no rule mutation |
+
+## Test summary
+
+| Suite | Count |
+|-------|-------|
+| Unit | 8 |
+| Integration (live) | 8 |
+| **Total** | **16** |

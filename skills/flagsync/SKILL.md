@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires @flagsmith/cli v2+, Python 3.10+, optional jq. Works with Flagsmith Cloud or self-hosted via FLAGSMITH_API_URL and Master API key env vars (no credentials in chat).
 metadata:
   hackathon: WeMakeDevs Toggle Wars Track 4
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # FlagSync
@@ -14,7 +14,11 @@ Deterministic scripts talk to **@flagsmith/cli**; you interpret intent, present 
 
 ## Workflow
 
-Run via **`python skills/flagsync/scripts/flagsync.py <command> …`** (same paths work after `npx skills add`).
+From the **installed skill directory** (e.g. `.agents/skills/flagsync/`), run:
+
+`python scripts/flagsync.py <preflight|compare|plan|apply|verify|rollback> …`
+
+From a git clone, use `python skills/flagsync/scripts/flagsync.py …`.
 
 1. **preflight** — CLI/auth/project/environments
 2. **compare** — read-only defaults + **targeting content** (segment/identity overrides)
