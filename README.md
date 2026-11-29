@@ -11,14 +11,15 @@ Multi-year requests for environment sync ([#542](https://github.com/Flagsmith/fl
 ## 2. Install (one command)
 
 ```bash
-npx skills add Souravrajvi0/flagsync -y
+GIT_CONFIG_GLOBAL=/dev/null npx skills add https://github.com/Souravrajvi0/flagsync.git#main -y
 ```
 
-If a VM-global Git LFS post-checkout hook blocks install:
+Pinning `main` ensures the full script bundle (verified rollback, targeting) until the skills.sh index refreshes. Shorthand `npx skills add Souravrajvi0/flagsync -y` may lag behind GitHub `main`.
+
+Shortcut:
 
 ```bash
-GIT_CONFIG_GLOBAL=/dev/null npx skills add Souravrajvi0/flagsync -y
-# or: bash install-skill.sh main
+bash install-skill.sh main
 ```
 
 If `git-lfs` / `post-checkout` errors appear, see **[docs/INSTALL.md](docs/INSTALL.md)** (VM-global Git `hooksPath`, not the repo).

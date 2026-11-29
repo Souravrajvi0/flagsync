@@ -2,7 +2,7 @@
 
 **Repo:** https://github.com/Souravrajvi0/flagsync  
 **Release branch:** `main` (merged 2026-11-29, commit `9f4dd35`)  
-**Install:** `npx skills add Souravrajvi0/flagsync -y`
+**Install:** `GIT_CONFIG_GLOBAL=/dev/null npx skills add https://github.com/Souravrajvi0/flagsync.git#main -y` (or `bash install-skill.sh main`)
 
 ## Judging criteria
 
