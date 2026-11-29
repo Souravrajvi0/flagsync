@@ -1,8 +1,8 @@
 # Track 4 submission — FlagSync
 
 **Repo:** https://github.com/Souravrajvi0/flagsync  
-**Branch:** `feat/flagsync-phase2-9b94` (merge to `main` pending authorization)  
-**Install:** `bash install-skill.sh feat/flagsync-phase2-9b94`
+**Release branch:** `main` (merged 2026-11-29, commit `9f4dd35`)  
+**Install:** `npx skills add Souravrajvi0/flagsync -y`
 
 ## Judging criteria
 
