@@ -85,3 +85,15 @@ def test_selective_diff_and_plan():
 def test_redact_secrets():
     text = "FLAGSMITH_API_TOKEN=abc123 Authorization: Token secret"
     assert "<redacted>" in redact_text(text) or "redacted" in redact_text(text).lower()
+
+
+def test_redact_plan_keys():
+    from _flagsync.redact import redact_obj
+
+    plan = {
+        "_keys": {"source": "ser.abc123", "destination": "ser.xyz789"},
+        "operations_bundle": [{"feature": "a", "before": {"enabled": True}}],
+    }
+    safe = redact_obj(plan)
+    assert safe["_keys"]["source"] == "<redacted>"
+    assert safe["_keys"]["destination"] == "<redacted>"

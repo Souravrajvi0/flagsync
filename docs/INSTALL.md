@@ -6,10 +6,11 @@
 npx skills add Souravrajvi0/flagsync -y
 ```
 
-**Phase 2 / hackathon revision** (before merge to `main`):
+**Pinned install** (when the default branch or skills.sh registry lags):
 
 ```bash
-GIT_CONFIG_GLOBAL=/dev/null npx skills add https://github.com/Souravrajvi0/flagsync.git#feat/flagsync-phase2-9b94 -y
+GIT_CONFIG_GLOBAL=/dev/null npx skills add https://github.com/Souravrajvi0/flagsync.git#main -y
+# or: bash install-skill.sh main
 ```
 
 Also requires the Flagsmith CLI:

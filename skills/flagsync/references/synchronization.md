@@ -10,11 +10,13 @@ Use `--features` for exact names or `--match checkout` for substring selection. 
 
 Copies **default** enabled state and scalar remote values from source → destination for selected features only.
 
-Does **not** copy segment rules, identity overrides, multivariate allocations, or dependencies unless a future verified module enables it.
+Does **not** copy project-level segment rule trees, identity overrides, multivariate allocations, or dependencies.
+
+**v0.2:** With explicit `--sync-segment <name>` (or plan options), FlagSync can promote **one environment-level segment override** per request via `flag update --segment` (rules fingerprint is read-only).
 
 ## Preserve
 
-When `segment_overrides` counts differ, FlagSync lists the feature under `preserved` with a warning that effective evaluation may still differ.
+When targeting differs and no `--sync-segment` is requested, FlagSync lists preserved overrides with a warning that effective evaluation may still differ despite matching defaults.
 
 ## Drift vs Git
 

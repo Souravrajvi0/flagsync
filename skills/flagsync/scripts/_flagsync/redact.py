@@ -41,7 +41,11 @@ def redact_obj(obj: Any) -> Any:
 
 
 def _redact_value(key: str, value: Any) -> Any:
+    if key == "_keys" and isinstance(value, dict):
+        return {k: "<redacted>" for k in value}
     lk = key.lower().replace("-", "_")
+    if lk in ("source", "destination") and isinstance(value, str) and len(value) >= 8:
+        return "<redacted>"
     if any(h in lk for h in _KEY_HINTS):
         return "<redacted>"
     return redact_obj(value)

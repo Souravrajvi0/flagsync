@@ -10,7 +10,7 @@
 |-------|---------|---------|
 | `enabled` | yes | yes (`flag update --enable/--disable`) |
 | `value` (string/scalar) | yes | yes (`--value`, `--type`) |
-| `segment_overrides` count | report | preserved (content not copied) |
+| `segment_overrides` (env-level) | fingerprint + diff | optional promote via `--sync-segment NAME` (v0.2) |
 | `identity_overrides` count | report | preserved |
 | Multivariate weights | unsupported | blocked |
 | Dependencies | read via `flagsmith api` if needed | not promoted in MVP |

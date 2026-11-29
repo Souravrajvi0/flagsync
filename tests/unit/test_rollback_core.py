@@ -70,3 +70,20 @@ def test_empty_journal_applied_yields_no_restore_ops():
         "apply_journal": {"applied": []},
     }
     assert rollback_operations_for_plan(plan) == []
+
+
+def test_rollback_clears_value_when_journal_set_value_and_before_was_empty():
+    plan = {
+        "operations_bundle": [
+            {
+                "feature": "banner",
+                "before": {"enabled": True, "value": None, "value_type": "null"},
+                "after": {"enabled": True, "value": "promoted", "value_type": "string"},
+            }
+        ],
+        "apply_journal": {"applied": [{"feature": "banner", "op": "flag_set_value"}]},
+    }
+    ops = rollback_operations_for_plan(plan)
+    clear_ops = [o for o in ops if o.get("op") == "default_value_clear"]
+    assert len(clear_ops) == 1
+    assert clear_ops[0]["cli"] == ["flag", "update", "banner", "--value", ""]

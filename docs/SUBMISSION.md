@@ -45,7 +45,8 @@ Measured compact JSON **399 B** vs raw CLI dumps **7172 B** (`benchmarks/results
 - Combined fingerprint stale detection (includes same-count targeting drift)  
 - Sandbox-only live tests (`FlagSync Source` / `FlagSync Target`)  
 - No `--yes` on CLI until post-approval apply/rollback scripts  
-- Secret redaction in plan files  
+- Secret redaction in plan files (`_keys`, tokens, and environment SDK keys)  
+- Documented limits: promoting/clearing typed remote values via CLI; rollback reports unsupported clear when needed  
 
 ## GitHub issues (partially addressed — not closed)
 

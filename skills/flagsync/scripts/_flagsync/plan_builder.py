@@ -125,6 +125,15 @@ def build_plan(
             DiffKind.MISSING_IN_DESTINATION,
             DiffKind.UNSUPPORTED,
         }
+        if DiffKind.REMOTE_VALUE in kinds and s.value is None and d.value is not None:
+            unsupported.append(
+                {
+                    "feature": feature,
+                    "reason": "promote_clear_remote_value",
+                    "detail": "Promoting an empty/null source remote value is not supported via CLI; clear manually or use API",
+                }
+            )
+            mutable = mutable - {DiffKind.REMOTE_VALUE}
         if mutable:
             ops = _operations_for_feature(feature, mutable, s, d)
             if ops:

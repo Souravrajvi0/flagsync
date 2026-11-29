@@ -76,13 +76,39 @@ def rollback_operations_for_plan(plan: dict[str, Any]) -> list[dict[str, Any]]:
                 "cli": ["flag", "update", feat, "--enable" if enabled else "--disable"],
             }
         )
+        after = bundle.get("after", {})
+        value_changed = not equivalent_value(before.get("value"), after.get("value"))
+        value_applied = _applied(feat, ("flag_set_value",)) or (not use_journal and value_changed)
+        if not value_applied or not value_changed:
+            continue
         val = before.get("value")
+        vtype = before.get("value_type") or "null"
         if val is not None and val != "":
             cli = ["flag", "update", feat, "--value", str(val)]
-            vtype = before.get("value_type")
             if vtype in ("integer", "string", "boolean"):
                 cli += ["--type", vtype]
             ops.append({"kind": "default", "feature": feat, "op": "default_value_restore", "cli": cli})
+        elif vtype in ("integer", "boolean"):
+            ops.append(
+                {
+                    "kind": "default",
+                    "feature": feat,
+                    "op": "default_value_clear_unsupported",
+                    "unsupported": True,
+                    "reason": "typed_remote_value_clear_requires_flagsmith_api",
+                    "cli": [],
+                }
+            )
+        else:
+            ops.append(
+                {
+                    "kind": "default",
+                    "feature": feat,
+                    "op": "default_value_clear",
+                    "cli": ["flag", "update", feat, "--value", ""],
+                    "note": "Attempts CLI clear of string/empty remote value; verify after rollback",
+                }
+            )
 
     for bundle in plan.get("segment_operations_bundle", []):
         feat = bundle.get("feature")
@@ -221,6 +247,9 @@ def execute_rollback(
     executed: list[dict[str, Any]] = []
     failures: list[dict[str, Any]] = []
     for op in rollback_operations_for_plan(plan):
+        if op.get("unsupported") or not op.get("cli"):
+            failures.append({**op, "error": op.get("reason", "unsupported_rollback_op")})
+            continue
         args = list(op["cli"])
         if "--yes" not in args:
             args.append("--yes")

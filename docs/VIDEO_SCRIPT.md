@@ -1,6 +1,6 @@
 # Hackathon video narration (~3 minutes)
 
-**Setup:** `bash install-skill.sh feat/flagsync-phase2-9b94` · sandbox `FlagSync Source` → `FlagSync Target`
+**Setup:** `bash install-skill.sh main` · sandbox `FlagSync Source` → `FlagSync Target`
 
 1. **Problem (20s)** — For years, devs asked to promote flags between environments ([#542](https://github.com/Flagsmith/flagsmith/issues/542)) without breaking staging-only targeting ([#1472](https://github.com/Flagsmith/flagsmith/issues/1472)).
 
