@@ -8,7 +8,9 @@ See also `skills/flagsync/references/safety.md`.
 - Production-like destination names require `--approve-production`  
 - Stale destination fingerprint aborts apply  
 - Secrets redacted in on-disk plans  
-- Partial apply stops on first CLI error  
+- Partial apply stops on first CLI error; successful ops recorded in `apply_journal`  
+- Rollback re-fetches destination state; `ok: true` only when verification passes (not CLI exit codes alone)  
+- Segment override rollback conflict guard (post-promotion targeting snapshot) — not a distributed lock  
 
 ## Non-guarantees
 

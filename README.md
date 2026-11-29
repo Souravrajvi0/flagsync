@@ -37,7 +37,7 @@ Installed location: `.agents/skills/flagsync/` (scripts run as `python scripts/f
 | You say | Agent does |
 |---------|------------|
 | Compare FlagSync Source and Target for payment flags | `compare --match payment` |
-| Promote payment_v2 and sync the premium segment override; preserve other targeting | `plan` + `--sync-segment payment_v2:flagsync_empty_all` → show plan → **wait for your approval** |
+| Promote payment_v2 and sync the all-matching demo segment override (`flagsync_empty_all`); preserve other targeting | `plan` + `--sync-segment payment_v2:flagsync_empty_all` → show plan → **wait for your approval** |
 | Verify the promotion | `verify --plan-id …` |
 | Rollback the last promotion | `rollback` with same fingerprint + approval |
 
@@ -50,7 +50,8 @@ The agent must **not** pass `--approval-token approved` without your explicit co
 - Selective defaults + optional **environment-level** segment override sync  
 - Targeting **content** fingerprints (same-count drift → stale plan)  
 - Combined fingerprint stale guard  
-- Rollback snapshots (defaults; segment rollback limited when plan had no default ops — see limitations)
+- Verified rollback for defaults **and** supported segment overrides (re-fetch + fingerprint check; not a distributed lock)
+- Rollback blocked when destination targeting diverged after promotion (new recovery plan required)
 
 ## 5. Supported vs not supported
 
@@ -76,11 +77,10 @@ Details: [docs/safety-model.md](docs/safety-model.md)
 ## 7. Tests (measured 2026-11-29)
 
 ```bash
-pytest tests/unit -q          # 8 passed (mocked)
-pytest tests/integration -q   # 8 passed (live sandbox only)
+pytest tests/ -q
 ```
 
-**16 total.** No destructive tests against Production.
+**23 passed** (2026-11-29 hotfix run). Live tests use **FlagSync Source / Target** only — not CommerceLab Production.
 
 ## 8. Benchmark (bytes measured — tokens estimated)
 
@@ -100,8 +100,9 @@ See `benchmarks/results-2026-11-29.txt`. Byte ratio ≈ **18×**; **not** measur
 
 ## 10. Known limitations
 
-- `flagsmith evaluate` may return 405 on this self-hosted URL layout (config verification still works)  
-- Segment-only promotions: rollback of defaults may be empty; use new plan for segment restore  
-- Issues **#5231 / #1472 partially** addressed at override layer only  
+- Set **`FLAGSMITH_SDK_API_URL=http://127.0.0.1:8000`** (host root) for self-hosted `flagsmith evaluate`; `/api/v1/` often returns HTTP 405 or HTML. Config compare/verify is separate from effective identity evaluation.  
+- Segment override rollback uses `flag delete <feature> --segment <name>` for overrides created during promotion; project segment **definitions** are never deleted.  
+- Partial apply writes `apply_journal` with only completed ops; rollback restores that subset only.  
+- Issues **#5231 / #1472 partially** addressed at environment override layer only.  
 
 MIT — [LICENSE](LICENSE)

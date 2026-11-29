@@ -9,7 +9,8 @@ from .cli import CLIContext, run_flagsmith
 from .env_state import discover_full_state
 from .env_resolve import is_productionish
 from .normalize import equivalent_value
-from .store import read_plan
+from .rollback_core import capture_post_promotion_journal
+from .store import merge_plan, read_plan
 from .targeting import targeting_map_fingerprint
 
 
@@ -123,6 +124,7 @@ def apply_plan(
                 applied.append(
                     {
                         "feature": op.get("feature") or bundle.get("feature"),
+                        "segment": op.get("segment") or bundle.get("segment"),
                         "op": op.get("op"),
                         "stdout": proc.stdout.strip()[:500],
                     }
@@ -135,11 +137,21 @@ def apply_plan(
                         "error": str(exc),
                     }
                 )
+                if applied:
+                    journal = capture_post_promotion_journal(plan, ctx, dest_key, applied)
+                    merge_plan(
+                        plan_id,
+                        {"apply_journal": journal, "apply_partial_failure": True},
+                        store_root,
+                    )
                 return ApplyResult(applied, failures, stale=False, skipped=skipped)
 
     stale_after, reason = destination_stale(plan, ctx, dest_key)
     if stale_after and not applied:
         return ApplyResult(applied, [{"error": "stale_detected_post_check", "detail": reason}], True, skipped)
+    if applied and not failures:
+        journal = capture_post_promotion_journal(plan, ctx, dest_key, applied)
+        merge_plan(plan_id, {"apply_journal": journal}, store_root)
     return ApplyResult(applied, failures, stale=False, skipped=skipped)
 
 

@@ -21,7 +21,7 @@ Remaining risk: changes between per-flag updates (not atomic). On failure, apply
 
 ## Rollback
 
-Uses `rollback_snapshot` captured at plan time. Before rollback, compares live state to post-promotion expectation; conflicts block overwrite.
+Uses `before` snapshots in the plan plus `apply_journal` (only ops that actually succeeded). Before rollback, compares live targeting/defaults to the post-promotion journal; conflicts block automatic restore and require a new reviewed recovery plan. After CLI restore, re-fetches configuration and verifies fingerprints — incomplete rollback returns `ok: false`. These checks are **not** a distributed lock or atomic transaction.
 
 ## CLI `--yes`
 

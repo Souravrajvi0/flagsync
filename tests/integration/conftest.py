@@ -29,7 +29,8 @@ def flagsmith_env() -> dict[str, str]:
     secrets = _load_env()
     env = os.environ.copy()
     env["FLAGSMITH_API_URL"] = "http://127.0.0.1:8000"
-    env["FLAGSMITH_SDK_API_URL"] = "http://127.0.0.1:8000/api/v1/"
+    # Self-hosted: SDK base must not include /api/v1 (CLI appends paths; /api/v1 yields HTTP 405/HTML).
+    env["FLAGSMITH_SDK_API_URL"] = "http://127.0.0.1:8000"
     env["FLAGSMITH_API_KEY_127_0_0_1_8000"] = secrets.get("FLAGSMITH_MASTER_KEY", "")
     env["FLAGSMITH_PROJECT"] = secrets.get("FLAGSMITH_PROJECT_ID", "1")
     return env

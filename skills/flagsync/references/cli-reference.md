@@ -7,7 +7,7 @@ Install: `npm i -g @flagsmith/cli` (v2+). Legacy npm package `flagsmith-cli` 0.2
 | Variable | Purpose |
 |----------|---------|
 | `FLAGSMITH_API_URL` | Admin API host root (`https://api.flagsmith.com` or `http://127.0.0.1:8000`) — **not** `/api/v1` |
-| `FLAGSMITH_SDK_API_URL` | SDK base, usually `<host>/api/v1/` |
+| `FLAGSMITH_SDK_API_URL` | SDK/edge base for `evaluate` — self-hosted: **same host root as admin** (`http://127.0.0.1:8000`), not `/api/v1/` |
 | `FLAGSMITH_PROJECT` | Project id or name |
 | `FLAGSMITH_ENVIRONMENT` | Client-side environment key for flag commands |
 | `FLAGSMITH_API_KEY_<host>` | Master API key when OS keychain unavailable |

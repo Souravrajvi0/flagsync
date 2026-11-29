@@ -1,4 +1,4 @@
-# Supported configuration matrix (Phase 2)
+# Supported configuration matrix (hotfix)
 
 | Configuration | Compare | Promote default | Promote segment override | Preserve dest-only | Verify |
 |---------------|---------|-----------------|--------------------------|-------------------|--------|
@@ -12,5 +12,9 @@
 | Missing feature on dest | report | not auto-created | — | — | — |
 
 **Stale detection:** `destination_combined_fingerprint_at_plan` (defaults + targeting in plan scope).
+
+**Rollback:** defaults + environment segment overrides (restore or delete new override); post-apply journal + live re-fetch verification. Conflict guard compares live targeting to post-promotion snapshot — **not** a distributed lock or transaction.
+
+**Evaluate:** `flagsmith evaluate` on self-hosted requires `FLAGSMITH_SDK_API_URL` at host root; misconfigured `/api/v1/` produces HTTP 405.
 
 **Not verified:** Flagsmith SaaS-only change requests, identity override promotion, cross-project segment ID copy.
