@@ -1,26 +1,31 @@
-# Hackathon submission — Track 4 FlagSync
+# Hackathon submission — Track 4 FlagSync (Phase 2)
 
-**Title:** FlagSync — safe environment synchronization Agent Skill  
-**Track:** WeMakeDevs Toggle Wars · Track 4  
-**Repo:** `Souravrajvi0/flagsync`  
+**Repo:** https://github.com/Souravrajvi0/flagsync  
 **CLI:** `@flagsmith/cli` v2.0.0  
+
+## 3-minute demo order
+
+1. **Problem** — Issues [#542](https://github.com/Flagsmith/flagsmith/issues/542), [#1472](https://github.com/Flagsmith/flagsmith/issues/1472), [#7072](https://github.com/Flagsmith/flagsmith/issues/7072)  
+2. **Compare** — `FlagSync Source` vs `FlagSync Target`, targeting content diffs  
+3. **Plan** — selective `payment_v2` + `--sync-segment payment_v2:flagsync_empty_all`  
+4. **Preserve** — destination-only overrides stay in `preserved`  
+5. **Approve** — human in chat (agent must not auto-approve)  
+6. **Apply + verify** — real `flag update --segment`  
+7. **Stale reject** — mutate override → combined fingerprint mismatch  
+8. **Benchmark** — `benchmarks/results-2026-11-29.txt` (measured bytes/time)
 
 ## Judging criteria
 
-1. **End-to-end workflow** — Discover → Compare → Plan → Approve → Apply → Verify → Rollback implemented with real CLI against CommerceLab self-hosted Flagsmith (`examples/commercelab/DEMO.md`).  
-2. **Token efficiency** — Compact JSON scripts + selective diffs; see `benchmarks/README.md` (estimated; method documented).  
-3. **Creative CLI usage** — `flag list`, `flag update`, `auth status`, planned `api` passthrough for dependencies; jq-friendly `--json` outputs.  
-4. **Production safety** — Fingerprints, production approval flag, no agent `--yes` until human approval, stale detection, rollback snapshots, secret redaction.
-
-## Evidence
-
-- Unit tests: normalization, plan hash, approval guards  
-- Integration tests: read-only compare; apply rejection without approval  
-- Live rehearsal: `test1` Development→Production apply, verify, rollback (2026-11-29)
+| Criterion | Evidence |
+|-----------|----------|
+| End-to-end | `examples/commercelab/DEMO.md`, 15 tests green |
+| Token efficiency | 399 B vs 7172 B compare payload (measured) |
+| Creative CLI | `flag list --feature`, `segment get`, `evaluate --identity` |
+| Production safety | Combined fingerprint stale guard, scoped sandbox tests (not Production) |
 
 ## Install
 
 ```bash
-npx skills add Souravrajvi0/flagsync
+npx skills add Souravrajvi0/flagsync   # or clone skills/flagsync/
 npm i -g @flagsmith/cli@2
 ```

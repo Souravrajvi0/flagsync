@@ -15,7 +15,8 @@ Discover → Compare → Plan → Approve → Apply → Verify → Rollback
 ```
 
 - **Selective** promotion (features / substring groups)  
-- **Preserves** segment & identity overrides by default  
+- **Preserves** segment & identity overrides by default (content fingerprints, not counts only)  
+- **Selective segment override sync** via `--sync-segment feature:segment_name` (environment-level; rules unchanged)  
 - **Dry-run** plans with deterministic fingerprints  
 - **Stale-state** guard before apply  
 - **Rollback** from pre-apply snapshots  
@@ -27,6 +28,8 @@ Not a replacement CLI, MCP server, or dashboard.
 ```bash
 npx skills add Souravrajvi0/flagsync
 ```
+
+If install fails on hosts without Git LFS, clone the repo and point your agent at `skills/flagsync/` directly.
 
 Requires global CLI:
 
@@ -50,12 +53,14 @@ Never paste admin tokens into agent chat. See `docs/compatibility.md`.
 
 ## Example prompts
 
-- “Compare Development and Production for checkout-related flags.”  
-- “Plan promotion of `payment_v2` to Production; exclude `debug_mode`; show preserved targeting.”  
+- “Compare FlagSync Source and FlagSync Target for checkout-related flags.”  
+- “Promote payment flags to Target; preserve Target-specific targeting; sync the premium segment override.”  
 - “Apply plan `<id>` after I approve fingerprint `<hash>`.”  
 - “Rollback my last FlagSync promotion.”
 
 ## Scripts (deterministic)
+
+Agent driver: `python skills/flagsync/scripts/flagsync.py <compare|plan|apply|verify|rollback> …`
 
 ```bash
 python skills/flagsync/scripts/preflight.py --json
@@ -84,7 +89,7 @@ pytest tests/unit -q
 pytest tests/integration -m integration -q
 ```
 
-**Results (2026-11-29):** 7 unit + 2 integration passed; CommerceLab `test1` apply/verify/rollback rehearsed.
+**Results (2026-11-29 Phase 2):** **15 passed** (8 unit + 7 live integration on `FlagSync Source`/`FlagSync Target`). See `benchmarks/results-2026-11-29.txt`.
 
 ## Docs
 
@@ -95,8 +100,8 @@ pytest tests/integration -m integration -q
 
 | Priority | Item |
 |----------|------|
-| P0 | ✅ Core workflow (this release) |
-| P1 | Segment override sync by segment identity |
+| P0 | ✅ Core workflow |
+| P1 | ✅ Env-level segment override sync (`--sync-segment`); project rule trees still read-only |
 | P1 | Multivariate allocations |
 | P2 | Git drift detection |
 

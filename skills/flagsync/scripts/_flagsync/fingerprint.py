@@ -24,7 +24,11 @@ def plan_fingerprint(plan: dict[str, Any]) -> str:
         "plan_id": plan.get("plan_id"),
         "source": plan.get("source_environment"),
         "destination": plan.get("destination_environment"),
-        "operations": plan.get("operations"),
+        "operations": plan.get("operations_bundle"),
+        "segment_operations": plan.get("segment_operations_bundle"),
         "destination_fingerprint_at_plan": plan.get("destination_fingerprint_at_plan"),
+        "destination_combined_fingerprint_at_plan": plan.get(
+            "destination_combined_fingerprint_at_plan"
+        ),
     }
     return sha256_hex(canonical_json(payload))

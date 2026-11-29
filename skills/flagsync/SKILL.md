@@ -14,15 +14,17 @@ Deterministic scripts talk to **@flagsmith/cli**; you interpret intent, present 
 
 ## Workflow
 
-1. **Preflight** — `python skills/flagsync/scripts/preflight.py --json`
-2. **Compare (read-only)** — `compare.py --source Dev --destination Staging [--match checkout] --json`
-3. **Plan (dry-run)** — `plan.py --source Dev --destination Staging --match checkout --exclude debug_mode --json`
-4. **Approve** — Show `plan_fingerprint`, operations, preserved targeting, warnings; require separate approval for production-like destinations.
-5. **Apply** — `apply.py --plan-id … --plan-fingerprint … --approval-token approved [--approve-production]`
-6. **Verify** — `verify.py --plan-id …` then optional `flagsmith evaluate`
-7. **Rollback** — `rollback.py` with the same fingerprint + approval gates
+Run via **`python skills/flagsync/scripts/flagsync.py <command> …`** (same paths work after `npx skills add`).
 
-Never pass `--yes` to the Flagsmith CLI. Never paste admin tokens into the conversation; use `flagsmith login` or `FLAGSMITH_API_KEY_<host>` on the worker.
+1. **preflight** — CLI/auth/project/environments
+2. **compare** — read-only defaults + **targeting content** (segment/identity overrides)
+3. **plan** — dry-run; optional `--sync-segment feature:segment_name`
+4. **Approve in chat** — show fingerprint, defaults, segment ops, preserved targeting; obtain explicit user consent (do not self-supply approval)
+5. **apply** — only with matching fingerprint + `--approval-token approved`
+6. **verify** — defaults, segment ops, preserved targeting; optional `--identity` for `flagsmith evaluate`
+7. **rollback** — restore captured snapshots
+
+Agents must not pass `--yes` to `flagsmith` except via approved `apply`/`rollback` scripts.
 
 ## Progressive disclosure
 

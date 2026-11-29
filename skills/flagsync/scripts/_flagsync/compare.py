@@ -7,6 +7,7 @@ from enum import Enum
 from typing import Any
 
 from .normalize import NormalizedFlag, equivalent_value
+from .targeting import NormalizedOverride, compare_targeting, targeting_fingerprint
 
 
 class DiffKind(str, Enum):
@@ -93,7 +94,7 @@ def compare_flags(
                     DiffKind.TARGETING,
                     s.to_dict(),
                     d.to_dict(),
-                    "segment override count differs (content not compared in MVP)",
+                    "segment override count differs",
                 )
             )
         if s.feature_type != d.feature_type:
@@ -112,6 +113,41 @@ def compare_flags(
             pass
     # Mark identical explicitly only when requested — skip to save tokens
     return diffs
+
+
+def compare_flags_with_targeting(
+    source: dict[str, NormalizedFlag],
+    destination: dict[str, NormalizedFlag],
+    source_targeting: dict[str, list[NormalizedOverride]],
+    dest_targeting: dict[str, list[NormalizedOverride]],
+    *,
+    features: set[str] | None = None,
+) -> tuple[list[FlagDiff], list[dict[str, Any]]]:
+    base = compare_flags(source, destination, features=features)
+    names = set(source) | set(destination)
+    if features:
+        names &= features
+    targeting_diffs: list[dict[str, Any]] = []
+    for name in sorted(names):
+        st = source_targeting.get(name, [])
+        dt = dest_targeting.get(name, [])
+        fp_s = targeting_fingerprint(st)
+        fp_d = targeting_fingerprint(dt)
+        if fp_s == fp_d:
+            continue
+        targeting_diffs.extend(compare_targeting(name, st, dt))
+        detail = f"targeting content differs ({len(st)} source, {len(dt)} dest overrides)"
+        if not any(d.feature == name and d.kind == DiffKind.TARGETING for d in base):
+            base.append(
+                FlagDiff(
+                    name,
+                    DiffKind.TARGETING,
+                    source.get(name).to_dict() if name in source else None,
+                    destination.get(name).to_dict() if name in destination else None,
+                    detail,
+                )
+            )
+    return base, targeting_diffs
 
 
 def filter_features_by_patterns(all_names: set[str], patterns: list[str]) -> set[str]:

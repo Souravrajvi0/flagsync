@@ -10,9 +10,9 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
 from _flagsync.args import base_parser, ctx_from_args, emit  # noqa: E402
-from _flagsync.compare import compact_report, compare_flags, filter_features_by_patterns  # noqa: E402
-from _flagsync.discovery import discover_environment  # noqa: E402
-from _flagsync.env_resolve import resolve_environment_name  # noqa: E402
+from _flagsync.compare import compact_report, compare_flags_with_targeting, filter_features_by_patterns  # noqa: E402
+from _flagsync.discovery import fetch_flags  # noqa: E402
+from _flagsync.env_state import discover_full_state  # noqa: E402
 from _flagsync.preflight_core import assert_environments_distinct, run_preflight  # noqa: E402
 
 
@@ -29,18 +29,40 @@ def main() -> int:
         emit({"ok": False, "errors": pre.errors}, args)
         return 2
     assert pre.project
-    src_env, dst_env = assert_environments_distinct(args.source, args.destination, pre.environments)
-    src_flags = discover_environment(ctx, src_env.api_key)
-    dst_flags = discover_environment(ctx, dst_env.api_key)
-    selected: set[str] | None = set(args.features) if args.features else None
+    try:
+        src_env, dst_env = assert_environments_distinct(
+            args.source, args.destination, pre.environments
+        )
+    except RuntimeError as exc:
+        emit({"ok": False, "error": str(exc)}, args)
+        return 2
+    name_pool = {
+        str(r.get("feature"))
+        for r in fetch_flags(ctx, src_env.api_key) + fetch_flags(ctx, dst_env.api_key)
+        if r.get("feature")
+    }
+    selected: set[str] = set(args.features or [])
     if args.match:
-        patterns = set(filter_features_by_patterns(set(src_flags) | set(dst_flags), args.match))
-        selected = patterns if selected is None else selected & patterns
-    diffs = compare_flags(src_flags, dst_flags, features=selected)
+        selected |= filter_features_by_patterns(name_pool, list(args.match))
+    scope = selected if selected else None
+    src_state = discover_full_state(ctx, src_env.api_key, feature_scope=scope)
+    dst_state = discover_full_state(ctx, dst_env.api_key, feature_scope=scope)
+    src_flags, dst_flags = src_state.flags, dst_state.flags
+    diffs, targeting_diffs = compare_flags_with_targeting(
+        src_flags,
+        dst_flags,
+        src_state.targeting,
+        dst_state.targeting,
+        features=selected or None,
+    )
     payload = {
         "source": src_env.name,
         "destination": dst_env.name,
+        "source_targeting_fingerprint": src_state.targeting_fingerprint,
+        "destination_targeting_fingerprint": dst_state.targeting_fingerprint,
         "diff_count": len(diffs),
+        "targeting_diff_count": len(targeting_diffs),
+        "targeting_diffs": targeting_diffs,
         "diffs": [
             {
                 "feature": d.feature,

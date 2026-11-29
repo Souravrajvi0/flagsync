@@ -1,0 +1,7 @@
+=== B: FlagSync (compare+plan, read-only) ===
+wall_sec=6.44
+wall_sec=6.13
+compare_json_bytes=399
+=== A: raw CLI (approximate manual agent path) ===
+raw_cli_json_bytes=7172
+Note: token counts unavailable from CLI; bytes/4 is a rough proxy (see benchmarks/README.md)

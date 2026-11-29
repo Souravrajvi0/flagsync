@@ -70,6 +70,11 @@ def test_selective_diff_and_plan():
         diffs=diffs,
         selected_features={"checkout_v2", "payment_v2"},
         exclude={"debug_mode"},
+        source_targeting={},
+        dest_targeting={},
+        targeting_diffs=[],
+        sync_segments=[],
+        ctx=None,
     )
     assert plan["plan_fingerprint"] == plan_fingerprint(plan)
     features = {b["feature"] for b in plan["operations_bundle"]}
