@@ -1,5 +1,23 @@
 # Track 4 submission — FlagSync
 
+## Executive summary
+
+**FlagSync — Move feature flags between environments without moving mistakes.**
+
+FlagSync is an installable Agent Skill that enables coding agents to safely compare, synchronize and promote Flagsmith feature configurations between environments.
+
+Inspired by longstanding developer requests dating back to 2021, FlagSync uses the official Flagsmith CLI v2 to deliver a complete, approval-gated workflow: discovery, comparison, promotion planning, human approval, execution, verification and rollback.
+
+It supports selective feature promotion, scalar configuration values, environment-level segment override synchronization, targeting preservation, stale-plan detection and conflict-aware rollback.
+
+Validated through **24 passing** regression tests and a genuine human-approved live promotion and rollback on self-hosted Flagsmith, FlagSync also produces approximately **18× smaller comparison payloads (bytes measured)** than the benchmarked raw CLI output—not measured LLM token savings.
+
+No additional backend, dashboard or custom AI service is required.
+
+**GitHub:** https://github.com/Souravrajvi0/flagsync
+
+---
+
 **Repo:** https://github.com/Souravrajvi0/flagsync  
 **Release branch:** `main` (merged 2026-11-29, commit `9f4dd35`)  
 **Install:** `GIT_CONFIG_GLOBAL=/dev/null npx skills add https://github.com/Souravrajvi0/flagsync.git#main -y` (or `bash install-skill.sh main`)
